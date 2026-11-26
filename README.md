@@ -143,6 +143,9 @@ in Firestore.
 - **Storage rules** (`storage.rules`) limit uploads to the owner's own folder,
   with file size and file type limits.
 
+📄 The full security review is documented in
+[`docs/Security_Report.pdf`](docs/Security_Report.pdf).
+
 ---
 
 ## Getting Started
