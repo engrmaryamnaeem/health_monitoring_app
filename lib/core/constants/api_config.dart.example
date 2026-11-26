@@ -10,8 +10,9 @@
 
 class ApiConfig {
   // Get a key from https://aistudio.google.com/app/apikey
-  // Restrict it in Google Cloud Console (Android app restriction +
-  // "Generative Language API" only) so it can't be abused if extracted.
+  // In Google Cloud Console, restrict the key to the "Generative Language
+  // API" only (leave Application restrictions as None) so it can't be used
+  // for other Google services if extracted from the APK.
   static const String geminiApiKey = 'YOUR_GEMINI_API_KEY_HERE';
 
   // Gemini model used for wound image analysis.

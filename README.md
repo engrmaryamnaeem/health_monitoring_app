@@ -224,8 +224,12 @@ flutter pub get
    - In the Cloudinary upload preset, restrict allowed formats to
      `jpg, png, webp` and set a maximum file size.
    - In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
-     restrict the Gemini key to your Android app and to the
-     *Generative Language API* only.
+     open your Gemini key → **API restrictions** → **Restrict key** → select
+     *Generative Language API* only. Leave **Application restrictions** set
+     to **None** — the app calls Gemini over plain HTTP, so an *Android apps*
+     restriction would block its requests.
+   - Optionally, set a daily request limit under
+     *APIs & Services → Generative Language API → Quotas*.
 
 > `api_config.dart`, `firebase_options.dart`, `google-services.json`,
 > `firebase.json` and `.firebaserc` are all gitignored, so your keys stay on
