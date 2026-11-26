@@ -1,0 +1,28 @@
+// ============================================================================
+// HOW TO USE THIS FILE
+// ============================================================================
+// 1. Copy this file and rename the copy to: api_config.dart
+//    (same folder: lib/core/constants/api_config.dart)
+// 2. Fill in your real Gemini API key and Cloudinary settings below.
+// 3. api_config.dart is listed in .gitignore, so your real values will NOT be
+//    pushed to GitHub. Only this .example file is tracked in source control.
+// ============================================================================
+
+class ApiConfig {
+  // Get a key from https://aistudio.google.com/app/apikey
+  // Restrict it in Google Cloud Console (Android app restriction +
+  // "Generative Language API" only) so it can't be abused if extracted.
+  static const String geminiApiKey = 'YOUR_GEMINI_API_KEY_HERE';
+
+  // Gemini model used for wound image analysis.
+  static const String geminiModel = 'gemini-3.5-flash-lite';
+
+  static const String geminiEndpoint =
+      'https://generativelanguage.googleapis.com/v1beta/models/$geminiModel:generateContent';
+
+  // Cloudinary (wound image uploads) — https://console.cloudinary.com
+  // Create an UNSIGNED upload preset and lock it down: allowed formats
+  // jpg/png/webp, a max file size, and a fixed folder.
+  static const String cloudinaryCloudName = 'YOUR_CLOUDINARY_CLOUD_NAME';
+  static const String cloudinaryUploadPreset = 'YOUR_UNSIGNED_UPLOAD_PRESET';
+}

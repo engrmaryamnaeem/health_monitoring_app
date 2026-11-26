@@ -1,0 +1,62 @@
+// ============================================================================
+// HOW TO USE THIS FILE
+// ============================================================================
+// This file mirrors what `flutterfire configure` generates automatically.
+//
+// RECOMMENDED: run the FlutterFire CLI against your own Firebase project —
+// it writes a real lib/firebase_options.dart for you and you can ignore the
+// rest of this file:
+//
+//     dart pub global activate flutterfire_cli
+//     flutterfire configure
+//
+// MANUAL ALTERNATIVE: copy this file to lib/firebase_options.dart and fill
+// in the real values from Firebase Console -> Project Settings -> Your apps
+// -> (select Android app) -> SDK setup and configuration.
+//
+// Either way, lib/firebase_options.dart is listed in .gitignore, so your
+// real project values are never pushed to GitHub. Only this .example
+// file is tracked in source control.
+// ============================================================================
+
+import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+
+class DefaultFirebaseOptions {
+  static FirebaseOptions get currentPlatform {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web. '
+        'Run flutterfire configure to add web support if needed.',
+      );
+    }
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        return android;
+      case TargetPlatform.iOS:
+        return ios;
+      default:
+        throw UnsupportedError(
+          'DefaultFirebaseOptions are not supported for this platform.',
+        );
+    }
+  }
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'YOUR_ANDROID_API_KEY',
+    appId: 'YOUR_ANDROID_APP_ID', // e.g. 1:1234567890:android:abcdef123456
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_FIREBASE_PROJECT_ID',
+    storageBucket: 'YOUR_FIREBASE_PROJECT_ID.appspot.com',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'YOUR_IOS_API_KEY',
+    appId: 'YOUR_IOS_APP_ID',
+    messagingSenderId: 'YOUR_SENDER_ID',
+    projectId: 'YOUR_FIREBASE_PROJECT_ID',
+    storageBucket: 'YOUR_FIREBASE_PROJECT_ID.appspot.com',
+    iosBundleId: 'com.fyp.healthMonitoringApp',
+  );
+}

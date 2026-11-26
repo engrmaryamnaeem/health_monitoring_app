@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules.
+//
+// wound_images/{userId}/... -> only that patient can upload; that patient
+// and any authenticated doctor can view (doctors need to see wound photos
+// in Patient Details). Nobody else can access.
+//
+// Deploy with: firebase deploy --only storage
+
+function isSignedIn() {
+  return request.auth != null;
+}
+
+function isDoctor() {
+  return isSignedIn() &&
+    firestore.get(/databases/(default)/documents/USERS/$(request.auth.uid)).data.role == 'doctor';
+}
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /wound_images/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isDoctor());
+      allow write: if isSignedIn() && request.auth.uid == userId
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    match /reports/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isDoctor());
+      allow write: if isSignedIn() && request.auth.uid == userId
+                   && request.resource.size < 10 * 1024 * 1024
+                   && (request.resource.contentType == 'application/pdf'
+                       || request.resource.contentType.matches('image/.*'));
+    }
+
+    // Deny everything else.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

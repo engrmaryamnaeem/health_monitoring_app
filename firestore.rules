@@ -1,0 +1,99 @@
+rules_version = '2';
+
+// Firestore Security Rules for the Cloud-Based Health Monitoring System.
+//
+// Access model (per SRS section 20):
+// - A patient can read/write ONLY their own profile and their own records.
+// - A doctor can READ any patient's profile, health records, and wound
+//   assessments (there is no per-doctor patient assignment in the SRS —
+//   see FirestoreService.streamAllPatients() comment), but can never write
+//   to a patient's health data.
+// - Nobody can read/write another user's data by guessing a document ID.
+// - Nobody can change their own role after registration, and no record can
+//   be re-assigned to a different user.
+// - All access requires authentication; nothing is publicly readable.
+//
+// Deploy with: firebase deploy --only firestore:rules
+// (after `firebase init` / `firebase use <your-project-id>`)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function myRole() {
+      return get(/databases/$(database)/documents/USERS/$(request.auth.uid)).data.role;
+    }
+
+    function isDoctor() {
+      return isSignedIn() && myRole() == 'doctor';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Record belongs to the caller (existing doc).
+    function ownsExisting() {
+      return isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Record being written belongs to the caller (new/updated doc).
+    function ownsIncoming() {
+      return isSignedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // ---- USERS ----
+    // A user can read/write their own profile.
+    // Doctors can read any profile (needed for the patient list/detail view).
+    match /USERS/{userId} {
+      allow read: if isOwner(userId) || isDoctor();
+
+      allow create: if isOwner(userId)
+                    && request.resource.data.userId == userId
+                    && request.resource.data.role in ['patient', 'doctor'];
+
+      // Role and userId are fixed after registration — prevents a patient
+      // promoting themselves to doctor to read other patients' data.
+      allow update: if isOwner(userId)
+                    && request.resource.data.role == resource.data.role
+                    && request.resource.data.userId == resource.data.userId;
+
+      allow delete: if false;
+    }
+
+    // ---- HEALTH_RECORDS ----
+    // Only the owning patient can write. The owning patient and any doctor
+    // can read.
+    match /HEALTH_RECORDS/{recordId} {
+      allow read: if ownsExisting() || isDoctor();
+      allow create: if ownsIncoming();
+      allow update: if ownsExisting() && ownsIncoming();
+      allow delete: if ownsExisting();
+    }
+
+    // ---- WOUND_ASSESSMENTS ----
+    // Same pattern as health records.
+    match /WOUND_ASSESSMENTS/{assessmentId} {
+      allow read: if ownsExisting() || isDoctor();
+      allow create: if ownsIncoming();
+      allow update: if ownsExisting() && ownsIncoming();
+      allow delete: if ownsExisting();
+    }
+
+    // ---- HEALTH_REPORTS ----
+    match /HEALTH_REPORTS/{reportId} {
+      allow read: if ownsExisting() || isDoctor();
+      allow create: if ownsIncoming();
+      allow update: if ownsExisting() && ownsIncoming();
+      allow delete: if ownsExisting();
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
